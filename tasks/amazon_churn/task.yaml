@@ -1,0 +1,33 @@
+# User churn on rel-amazon: a customer with at least one review in the 180 days before the anchor
+# timestamp is labelled 1 if they write no review in the next 90 days (forward window), else 0.
+# Splits: val cutoff 2016-07-01, test cutoff 2017-01-01 (train is implicit before val).
+# Note: the RelBench-processed churn tables in data/ use calendar months (3 months); this task
+# uses 90 days because pandas Timedelta has no months.
+database: database.yaml
+entity_table: customer
+entity_col: customer_id
+time_col: timestamp
+target_col: label
+task_type: binary_classification
+timedelta: "90 days"
+num_eval_timestamps: 1
+val_timestamp: "2016-07-01"
+test_timestamp: "2017-01-01"
+query: |
+  SELECT
+    ts.timestamp AS timestamp,
+    a.customer_id AS customer_id,
+    CASE WHEN EXISTS (
+      SELECT 1 FROM review r
+      WHERE r.customer_id = a.customer_id
+        AND r.review_time > ts.timestamp
+        AND r.review_time <= ts.timestamp + INTERVAL '{timedelta}'
+    ) THEN 0 ELSE 1 END AS label
+  FROM timestamp_df ts
+  JOIN (
+    SELECT DISTINCT customer_id, ts2.timestamp AS timestamp
+    FROM review r2
+    JOIN timestamp_df ts2
+      ON r2.review_time >= ts2.timestamp - INTERVAL '180 days'
+     AND r2.review_time < ts2.timestamp
+  ) a ON a.timestamp = ts.timestamp

@@ -1,0 +1,14 @@
+# rel-amazon tables for the user-churn task. Data files are the RelBench processed parquet tables.
+# Paths resolve against data_dir (the cluster copy under ~/door15/data/relbench/rel-amazon/db).
+customer:
+  pkey: customer_id
+  columns: [customer_id]
+product:
+  pkey: product_id
+  columns: [product_id, category, brand, price]
+review:
+  time_col: review_time
+  fkeys:
+    customer_id: customer
+    product_id: product
+  columns: [review_time, customer_id, product_id, rating, verified]

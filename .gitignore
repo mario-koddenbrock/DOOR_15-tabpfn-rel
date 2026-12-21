@@ -1,0 +1,6 @@
+scratch/
+data/
+logs/
+results/**/cache/
+__pycache__/
+*.pyc

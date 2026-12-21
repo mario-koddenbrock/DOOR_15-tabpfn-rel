@@ -63,15 +63,6 @@ The GNN and Kumo-Relational scripts build their labels with the same definition 
 `scripts/compare_amazon.py` checks that all three runs score the same customers with the same labels,
 then computes AUROC and paired bootstrap intervals (500 resamples).
 
-## Where TabPFN-Rel did and did not help
-
-- TabPFN-Rel had the highest AUROC here, with no feature engineering and no tuning.
-- The margin over Kumo-Relational is 1.7 AUROC points. That is a small gap from one run, so we would
-  not call it a clear win without more seeds and more test anchors.
-- The GNN ran with default settings and a 300,000-row training sample. A tuned GNN may close the gap.
-- We did not compare against a gradient-boosted model on hand-built features. That baseline would show
-  how much the relational structure adds, and it is the next thing to run.
-
 ## Reproduce
 
 The runs used a SLURM GPU cluster. Scripts assume the repository is copied to `~/door15` there.
